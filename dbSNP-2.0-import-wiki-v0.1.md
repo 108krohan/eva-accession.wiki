@@ -4,10 +4,10 @@
 
 The perl module handles a handful of edge cases:
 1. **Inconsistent ref/start** sometimes there can be 'alleles' list, with say, two given alleles with different 'deleted_sequence', or 'pos' of SPDI
-11. in this case: vf_allele_string = dbSNP_variant
-12. ref_differ? $allele_errors{2} = 1
-13. pos_differ? $allele_errors{3} = 1
-14. code_ref: https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L377
+   1. in this case: vf_allele_string = dbSNP_variant
+   2. ref_differ? $allele_errors{2} = 1
+   3. pos_differ? $allele_errors{3} = 1
+   4. code_ref: https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L377
 2. **No variation** sometimes there is just one object in alleles object_list. that singleton list element is: deleted_sequence eq inserted_sequence
 21. in this case: vf_allele_string = dbSNP_novariation
 22. $allele_errors{4} = 1
