@@ -9,21 +9,20 @@ The perl module handles a handful of edge cases:
    3. pos_differ? $allele_errors{3} = 1
    4. code_ref: https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L377
 2. **No variation** sometimes there is just one object in alleles object_list. that singleton list element is: deleted_sequence eq inserted_sequence
-21. in this case: vf_allele_string = dbSNP_novariation
-22. $allele_errors{4} = 1
-23. code_ref: https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L379
+   1. in this case: vf_allele_string = dbSNP_novariation
+   2. $allele_errors{4} = 1
+   3. code_ref: https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L379
 3. **Alternates > threshold** sometimes it might be the case number of alternates can be > 50000 (what's the rationale for this one?)
-31. in this case: vf_allele_string = dbSNP_variant
-32. $allele_errors{5} = 1;
-33. code_ref: https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L384
+   1. in this case: vf_allele_string = dbSNP_variant
+   2. $allele_errors{5} = 1;
+   3. code_ref: https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L384
 4. **Ref not found** sometimes it can be the case that there isn't an allele with same 'deleted_sequence' and 'inserted_sequence'
-41. in this case: vf_allele_string = REF1st/ALT1/ALT2/ALT3/etc.
-42. $allele_errors{1} = 1;
-43. $ref_allele = $first_del_seq || "-";
+   1. in this case: vf_allele_string = REF1st/ALT1/ALT2/ALT3/etc.
+   2. $allele_errors{1} = 1;
+   3. $ref_allele = $first_del_seq || "-";
 code_ref: https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L368
 happy case for conforming variants
-44. in this case: REF/ALT1/ALT2/ALT3
-
+   4. in this case: REF/ALT1/ALT2/ALT3
 
 ### Resources
 
