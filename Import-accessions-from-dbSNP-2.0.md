@@ -93,10 +93,10 @@ Table summary of field derivation:
 |:------------------ |:----------------------------------------------------------------|
 | Accession          | refsnp_id                                                       |
 | Taxonomy accession | 9606                                                            |
-| Assembly accession | primary_snapshot_data -> placements_with_allele (list) -> placement_annot -> seq_id_traits_by_assembly (list - 1st element) -> assembly_accession                   |
-| Contig             | primary_snapshot_data -> placements_with_allele (list) -> alleles (list - 1st element) -> allele -> spdi -> seq_id                                                               |
-| Start              | primary_snapshot_data -> placements_with_allele (list)  -> alleles (list - 1st element) -> allele -> spdi -> position                                                             |
-| Type               | primary_snapshot_data -> variant_type                           |
+| Assembly accession | primary_snapshot_data > placements_with_allele (list) > placement_annot > seq_id_traits_by_assembly (list - 1st element) > assembly_accession                    |
+| Contig             | primary_snapshot_data > placements_with_allele (list) > alleles (list - 1st element) > allele > spdi > seq_id                                                                          |
+| Start              | primary_snapshot_data > placements_with_allele (list)  > alleles (list - 1st element) > allele > spdi > position                                                                      |
+| Type               | primary_snapshot_data > variant_type                            |
 | Created date       | create_date                                                     |
 
 Logic of derivation similar to Ensembl script [source](https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L331)
