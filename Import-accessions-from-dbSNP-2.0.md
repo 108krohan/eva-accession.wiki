@@ -1,7 +1,7 @@
 dbSNP and EVA represent data differently, so it is necessary to transform dbSNP data in order to be able to ingest it into the EVA.
 
 ## Main import stages
-1. Preparing input
+1. [Preparing input](https://github.com/108krohan/eva-accession/wiki/Import-accessions-from-dbSNP-2.0/#preparing-input)
 2. Build data model
 3. Replace contig with Genbank accession
 4. Storing the results
