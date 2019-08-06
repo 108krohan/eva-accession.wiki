@@ -65,10 +65,12 @@ String. GenBank contig accession if available, otherwise RefSeq contig accession
 
 #### Start
 Integer (64 bits). 1-base position of the variant.
+
 **Note** JSON is 0 base. So 1 is added at the time of processing to make clustered variant data in accordance with the EVA.
 
 ### Type
 VariantType. Mapping
+
 | dbSNP 2.0       | EVA                    |
 |:---------------:|:----------------------:|
 | SNV             | SNV                    |
