@@ -68,13 +68,15 @@ Integer (64 bits). 1-base position of the variant.
 **Note** JSON is 0 base. So 1 is added at the time of processing to make clustered variant data in accordance with the EVA.
 
 ### Type
-VariantType. One of 
-- SNV 
-- MNV 
-- INS
-- DEL 
-- DELINS
-- IDENTITY
+VariantType. Mapping
+| dbSNP 2.0       | EVA                    |
+|:---------------:|:----------------------:|
+| SNV             | SNV                    |
+| MNV             | MNV                    |
+| INS             | INS                    |
+| DEL             | DEL                    |
+| DELINS          | INDEL                  |
+| IDENTITY        | NO_SEQUENCE_ALTERATION |
 
 dbSNP and EVA use different variant classifications: EVA uses the Sequence Ontology, whereas dbSNP has its own classification. However, they are similar enough so that we can do a mapping and not lose any information.
 
