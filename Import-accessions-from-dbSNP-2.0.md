@@ -1,59 +1,103 @@
 dbSNP and EVA represent data differently, so it is necessary to transform dbSNP data in order to be able to ingest it into the EVA.
 
-## Main import stages
-1. [Preparing input](https://github.com/108krohan/eva-accession/wiki/Import-accessions-from-dbSNP-2.0/#preparing-input)
-2. Build data model
-3. Replace contig with Genbank accession
-4. Storing the results
+# Main import stages
+1. [Preparing input](https://github.com/108krohan/eva-accession/wiki/Import-accessions-from-dbSNP-2.0#1-preparing-input)
+2. [Build data model](https://github.com/108krohan/eva-accession/wiki/Import-accessions-from-dbSNP-2.0#2-build-data-model)
+3. [Replace contig with Genbank accession](https://github.com/108krohan/eva-accession/wiki/Import-accessions-from-dbSNP-2.0#3-replace-contig-with-genbank-accession)
+4. [Storing the results](https://github.com/108krohan/eva-accession/wiki/Import-accessions-from-dbSNP-2.0#4-storing-the-results)
+
+![index](https://user-images.githubusercontent.com/13679243/62546249-c3188700-b880-11e9-8bd5-1e4f7297ee71.jpeg)
 
 ---
-### 1. Preparing input
+## 1. Preparing input
 
-Input location: [ftp/NCBI/latest_release/JSON](https://ftp.ncbi.nih.gov/snp/latest_release/JSON/)
-Input type: New line delimited JSON
+The EVA only stores a subset of information held in dbSNP.
+The pipeline expects a new-line delimited JSON BZ2 file as the input source. This is the format of the latest human chromosome data available at NCBI ([link](https://ftp.ncbi.nih.gov/snp/latest_release/JSON/)).
 
-Input parameters `Application.properties`:
+- **Input location** [ftp/NCBI/latest_release/JSON](https://ftp.ncbi.nih.gov/snp/latest_release/JSON/)
+- **Input type** New line delimited JSON
+- **Sample input parameters** via `application.properties`
 
 ```
 spring.batch.job.names=IMPORT_DBSNP_JSON_VARIANTS_JOB
 
 # DbSNP JSON input source
-parameters.input=
+parameters.input=input=src/test/resources/input-files/test-dbsnp.json.bz2
 # Reference sequence accession
-parameters.assembly=
+parameters.assembly=GhChr38.p13
 
-parameters.chunkSize=
+parameters.chunkSize=500
 parameters.forceRestart=false
 
 # MongoDB for storing imported accessions
-spring.data.mongodb.host=
-spring.data.mongodb.port=
-spring.data.mongodb.authentication-database=
-spring.data.mongodb.username=
-spring.data.mongodb.password=
+spring.data.mongodb.host=localhost
+spring.data.mongodb.port=27017
+spring.data.mongodb.authentication-database=admin
+spring.data.mongodb.username=username
+spring.data.mongodb.password=password
 spring.data.mongodb.database=
 
 mongodb.read-preference=primaryPreferred
 ```
 JSON Schema: [link](https://docs.google.com/spreadsheets/d/1mztm11rHi12eucm9BFMoTFQ5qFVExeLTHm8diClGRNU/edit#gid=0)
 
-### 2. Build data model
+## 2. Build data model
 
-From each JSON in the New-line delimited JSON `.json.bz2` file, 1 clustered variant is generated. The clustered variant is wrapped in a `DbsnpClusteredVariantEntity` class. 
+From each JSON line in the New-line delimited JSON `.json.bz2` file, 1 clustered variant is generated. The clustered variant is wrapped in a `DbsnpClusteredVariantEntity` class. 
 
-Following key fields are derived: 
-- Contig
-- Start **Note** EVA is 1 base, JSON is 0 base. So add 1 to the JSON co-ordinate
-- Created date
-- Assembly accession
-- Taxonomy accession (9606 for human)
-- Type (One of EVA Variant Types)
+### Clustered Variant (RefSnp or RS)
 
-### 3. Replace contig with Genbank accession
+Periodically, all submitted variants are compared, and for all those that share taxonomy, reference sequence, contig or chromosome, start position and variant class; a clustered variant is created to relate those submitted variants.
+
+Below there is a list of the fields of a clustered variant:
+
+#### Accession
+Integer (64 bits). Numeric identifier for a clustered variant. This field stores the rs IDs.
+
+#### Taxonomy accession
+Integer. Because this pipeline is only for human, this field is set to a constant. The constant is `9606` (for human). [source](https://www.ncbi.nlm.nih.gov/taxonomy)
+
+#### Assembly accession
+String. The clustered variant is mapped against this reference assembly.
+
+#### Contig
+String. GenBank contig accession if available, otherwise RefSeq contig accession.
+
+#### Start
+Integer (64 bits). 1-base position of the variant.
+**Note** JSON is 0 base. So 1 is added at the time of processing to make clustered variant data in accordance with the EVA.
+
+### Type
+VariantType. One of 
+- SNV 
+- DEL 
+- INS, INDEL, TANDEM_REPEAT, SEQUENCE_ALTERATION, NO_SEQUENCE_ALTERATION, MNV, SV, CNV.
+
+dbSNP and EVA use different variant classifications: EVA uses the Sequence Ontology, whereas dbSNP has its own classification. However, they are similar enough so that we can do a mapping and not lose any information.
+
+#### Created Date
+Date stored in `LocalDateTime` format. The date in JSON document is of format: `ISO-8601` with pattern as `yyyy-MM-d'T'HH:mm'Z'`
+
+If any given JSON document does not have any **preferred top level placement** information present, the processor returns a null to the writer. Returning null indicates that the item should not be written out. [source](https://docs.spring.io/spring-batch/trunk/reference/html/domain.html#domainItemProcessor) 
+
+Table summary of field derivation:
+
+| Field              | JSON tree                                                       |
+|:------------------ |:----------------------------------------------------------------|
+| Accession          | refsnp_id                                                       |
+| Taxonomy accession | 9606                                                            |
+| Assembly accession | primary_snapshot_data -> placements_with_allele (list) -> placement_annot -> seq_id_traits_by_assembly (list - 1st element) -> assembly_accession                   |
+| Contig             | primary_snapshot_data -> placements_with_allele (list) -> alleles (list - 1st element) -> allele -> spdi -> seq_id                                                               |
+| Start              | primary_snapshot_data -> placements_with_allele (list)  -> alleles (list - 1st element) -> allele -> spdi -> position                                                             |
+| Type               | primary_snapshot_data -> variant_type                           |
+| Created date       | create_date                                                     |
+
+
+## 3. Replace contig with Genbank accession
 
 Contig Refsnp accessions are replaced with associated Genbank accessions in this step.
 
-### 4. Storing the results
+## 4. Storing the results
 
 Results stored in mongoDb collection: `dbsnpClusteredVariantEntity`
 
@@ -62,3 +106,9 @@ Results stored in mongoDb collection: `dbsnpClusteredVariantEntity`
 - Schema [link](https://docs.google.com/spreadsheets/d/1mztm11rHi12eucm9BFMoTFQ5qFVExeLTHm8diClGRNU/edit#gid=0)
 - NCBI dbsnp 2.0 Schema API spec [link](https://api.ncbi.nlm.nih.gov/variation/v0/)
 - NCBI ftp input [link](https://ftp.ncbi.nih.gov/snp/latest_release/JSON/)
+
+---
+# Appendix
+
+## Testing
+The test JSON 
