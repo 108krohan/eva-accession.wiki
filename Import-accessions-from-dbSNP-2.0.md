@@ -99,10 +99,12 @@ Table summary of field derivation:
 | Type               | primary_snapshot_data > variant_type                            |
 | Created date       | create_date                                                     |
 
-Logic of derivation similar to Ensembl script [source](https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L331)
+Logic of derivation similar to Ensembl script ([source](https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L331))
+
+Also referenced NCBI DBSNP python JSON parsing program ([source](https://github.com/ncbi/dbsnp/blob/master/tutorials/rsjson_demo.py))
 
 ## 3. Replace contig with Genbank accession
-Contig Refsnp accessions of the clustered variants are replaced with associated Genbank accessions in this step.
+Contig Refsnp accessions of the clustered variants are replaced with associated Genbank accessions in this step. If no matching Genbank accession found for the contig, the contig name is retained.
 
 ## 4. Storing the results
 Clustered Variants are finally stored in mongoDb database. The collection they go to is `dbsnpClusteredVariantEntity`.
@@ -112,6 +114,7 @@ Clustered Variants are finally stored in mongoDb database. The collection they g
 - Schema [link](https://docs.google.com/spreadsheets/d/1mztm11rHi12eucm9BFMoTFQ5qFVExeLTHm8diClGRNU/edit#gid=0)
 - NCBI dbsnp 2.0 Schema API spec [link](https://api.ncbi.nlm.nih.gov/variation/v0/)
 - NCBI ftp input [link](https://ftp.ncbi.nih.gov/snp/latest_release/JSON/)
+- NCBI JSON python parsing program [link](https://github.com/ncbi/dbsnp/blob/master/tutorials/rsjson_demo.py)
 - Ensembl script [link](https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L331)
 - Assembly Report URL [link](https://www.ncbi.nlm.nih.gov/assembly/GCF_000001405.38/)
 
