@@ -70,8 +70,11 @@ Integer (64 bits). 1-base position of the variant.
 ### Type
 VariantType. One of 
 - SNV 
+- MNV 
+- INS
 - DEL 
-- INS, INDEL, TANDEM_REPEAT, SEQUENCE_ALTERATION, NO_SEQUENCE_ALTERATION, MNV, SV, CNV.
+- DELINS
+- IDENTITY
 
 dbSNP and EVA use different variant classifications: EVA uses the Sequence Ontology, whereas dbSNP has its own classification. However, they are similar enough so that we can do a mapping and not lose any information.
 
@@ -92,14 +95,13 @@ Table summary of field derivation:
 | Type               | primary_snapshot_data -> variant_type                           |
 | Created date       | create_date                                                     |
 
+Logic of derivation similar to Ensembl script [source](https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L331)
 
 ## 3. Replace contig with Genbank accession
-
-Contig Refsnp accessions are replaced with associated Genbank accessions in this step.
+Contig Refsnp accessions of the clustered variants are replaced with associated Genbank accessions in this step.
 
 ## 4. Storing the results
-
-Results stored in mongoDb collection: `dbsnpClusteredVariantEntity`
+Clustered Variants are finally stored in mongoDb database. The collection they go to is `dbsnpClusteredVariantEntity`.
 
 ---
 ## References
@@ -111,4 +113,6 @@ Results stored in mongoDb collection: `dbsnpClusteredVariantEntity`
 # Appendix
 
 ## Testing
-The test JSON 
+The testing file that unit tests make use of has 25 documents in total - with 5 clustered variant ND JSON lines of each variant type. The following assumptions have been tested and verified for all the chromosomes in NCBI FTP:
+- All the `position` and `seq_id` fields in `primary_snapshot_data > placements_with_allele > alleles` are the same across all the array entries for a given RS ID regardless of the variant type
+- 'is_ptlp' (primary top level placement) will be true for only 1 document inside `primary_snapshot_data`
