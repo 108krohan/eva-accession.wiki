@@ -43,7 +43,7 @@ JSON Schema: [link](https://docs.google.com/spreadsheets/d/1mztm11rHi12eucm9BFMo
 
 ## 2. Build data model
 
-From each JSON line in the New-line delimited JSON `.json.bz2` file, 1 clustered variant is generated. The clustered variant is wrapped in a `DbsnpClusteredVariantEntity` class. 
+From each JSON line in the New-line delimited JSON `.json.bz2` file, 1 clustered variant is generated. The clustered variant is wrapped in a `DbsnpClusteredVariantEntity` class. The pipeline makes use of the **Jackson** library to parse the JSON documents.
 
 ### Clustered Variant (RefSnp or RS)
 
@@ -112,6 +112,8 @@ Clustered Variants are finally stored in mongoDb database. The collection they g
 - Schema [link](https://docs.google.com/spreadsheets/d/1mztm11rHi12eucm9BFMoTFQ5qFVExeLTHm8diClGRNU/edit#gid=0)
 - NCBI dbsnp 2.0 Schema API spec [link](https://api.ncbi.nlm.nih.gov/variation/v0/)
 - NCBI ftp input [link](https://ftp.ncbi.nih.gov/snp/latest_release/JSON/)
+- Ensembl script [link](https://github.com/Ensembl/ensembl-variation/blob/master/scripts/import/dbSNP_v2/load_dbsnp.pl#L331)
+- Assembly Report URL [link](https://www.ncbi.nlm.nih.gov/assembly/GCF_000001405.38/)
 
 ---
 # Appendix
@@ -120,3 +122,4 @@ Clustered Variants are finally stored in mongoDb database. The collection they g
 The testing file that unit tests make use of has 25 documents in total - with 5 clustered variant ND JSON lines of each variant type. The following assumptions have been tested and verified for all the chromosomes in NCBI FTP:
 - All the `position` and `seq_id` fields in `primary_snapshot_data > placements_with_allele > alleles` are the same across all the array entries for a given RS ID regardless of the variant type
 - 'is_ptlp' (primary top level placement) will be true for only 1 document inside `primary_snapshot_data`
+- Test results analysis verified against Ensembl results. Source: [Schema](https://docs.google.com/spreadsheets/d/1mztm11rHi12eucm9BFMoTFQ5qFVExeLTHm8diClGRNU/edit#gid=0) > Samples Sheet
